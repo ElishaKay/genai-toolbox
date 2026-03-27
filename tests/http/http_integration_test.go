@@ -746,3 +746,50 @@ func getHTTPToolsConfig(sourceConfig map[string]any, toolType string, jwksURL st
 	}
 	return toolsFile
 }
+
+func TestLegacyAPIGone(t *testing.T) {
+	// Start a test server for the backend HTTP tool (needed for the config to load without errors)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+
+	sourceConfig := map[string]any{
+		"type":    "http",
+		"baseUrl": server.URL,
+	}
+	toolsFile := getHTTPToolsConfig(sourceConfig, "http", "http://localhost:0")
+
+	// StartCmd might run on port 5000 by default. Let's make sure it's running.
+	_, cleanup, err := tests.StartCmd(ctx, toolsFile)
+	if err != nil {
+		t.Fatalf("failed to start cmd: %v", err)
+	}
+	defer cleanup()
+
+	// Make request to legacy API endpoint
+	client := &http.Client{}
+	req, err := http.NewRequest("GET", "http://127.0.0.1:5000/api/tool/some-tool/invoke", nil)
+	if err != nil {
+		t.Fatalf("failed to create request: %v", err)
+	}
+
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Fatalf("failed to do request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusGone {
+		t.Errorf("expected status %v; got %v", http.StatusGone, resp.StatusCode)
+	}
+
+	bodyBytes, _ := io.ReadAll(resp.Body)
+	bodyStr := string(bodyBytes)
+	if !strings.Contains(bodyStr, "permanently removed") {
+		t.Errorf("expected body to contain 'permanently removed'; got %q", bodyStr)
+	}
+}
