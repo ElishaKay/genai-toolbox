@@ -32,6 +32,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 	"github.com/go-chi/httplog/v3"
+	"github.com/go-chi/render"
 	"github.com/googleapis/genai-toolbox/internal/auth"
 	"github.com/googleapis/genai-toolbox/internal/auth/generic"
 	"github.com/googleapis/genai-toolbox/internal/embeddingmodels"
@@ -469,9 +470,8 @@ func NewServer(ctx context.Context, cfg ServerConfig) (*Server, error) {
 		r.Mount("/api", apiR)
 	} else {
 		r.Handle("/api/*", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusGone)
-			_, _ = w.Write([]byte(`{"error": "The /api Native endpoints have been permanently removed. Please use the standard /mcp JSON-RPC endpoint."}`))
+			err := errors.New("The /api Native endpoints are disabled by default. Please use the standard /mcp JSON-RPC endpoint.")
+			_ = render.Render(w, r, newErrResponse(err, http.StatusGone))
 		}))
 	}
 	if cfg.UI {
