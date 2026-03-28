@@ -62,6 +62,12 @@ export async function loadTools(secondNavContent, toolDisplayArea, toolsetName) 
 function renderToolList(apiResponse, secondNavContent, toolDisplayArea) {
     secondNavContent.innerHTML = '';
 
+    if (apiResponse && apiResponse.error) {
+        console.error('MCP API Error:', apiResponse.error);
+        secondNavContent.textContent = `Error: ${apiResponse.error.message || 'Unknown MCP error'}`;
+        return;
+    }
+
     if (!apiResponse || !apiResponse.result || !Array.isArray(apiResponse.result.tools)) {
         console.error('Error: Expected a valid MCP response with "result.tools" array, but received:', apiResponse);
         secondNavContent.textContent = 'Error: Invalid response format from toolset API.';
