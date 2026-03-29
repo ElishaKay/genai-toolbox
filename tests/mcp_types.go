@@ -61,3 +61,20 @@ func NewMCPCallToolRequest(id jsonrpc.RequestId, toolName string, args map[strin
 		},
 	}
 }
+
+// MCPListToolsResponse is a strongly-typed unmarshal target for tools/list results
+type MCPListToolsResponse struct {
+	Jsonrpc string            `json:"jsonrpc"`
+	Id      jsonrpc.RequestId `json:"id"`
+	Result  struct {
+		Tools []MCPToolManifest `json:"tools"`
+	} `json:"result,omitempty"`
+	Error *jsonrpc.Error `json:"error,omitempty"`
+}
+
+// MCPToolManifest is a copy of tools.McpManifest used for integration testing purposes
+type MCPToolManifest struct {
+	Name        string         `json:"name"`
+	Description string         `json:"description,omitempty"`
+	InputSchema map[string]any `json:"inputSchema,omitempty"`
+}

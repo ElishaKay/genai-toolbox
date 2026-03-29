@@ -200,3 +200,88 @@ func InterceptLegacyDo(t *testing.T, req *http.Request) (*http.Response, error) 
 		Body:       io.NopCloser(bytes.NewReader(mockPayload)),
 	}, nil
 }
+
+// assertMCPError asserts that the response contains an error covering the expected message.
+func assertMCPError(t *testing.T, mcpResp *MCPCallToolResponse, wantErrMsg string) {
+	t.Helper()
+	var errText string
+	if mcpResp.Error != nil {
+		errText = mcpResp.Error.Message
+	} else if mcpResp.Result.IsError {
+		for _, content := range mcpResp.Result.Content {
+			if content.Type == "text" {
+				errText += content.Text
+			}
+		}
+	} else {
+		t.Fatalf("expected error containing %q, but got success result: %v", wantErrMsg, mcpResp.Result)
+	}
+
+	if !strings.Contains(errText, wantErrMsg) {
+		t.Fatalf("expected error text containing %q, got %q", wantErrMsg, errText)
+	}
+}
+
+// RunMCPToolsListMethod calls tools/list and verifies that the returned tools match the expected list.
+func RunMCPToolsListMethod(t *testing.T, expectedOutput []MCPToolManifest) {
+	t.Helper()
+	statusCodeList, toolsResp, errList := GetMCPToolsList(t, nil)
+	if errList != nil {
+		t.Fatalf("native error executing tools/list: %s", errList)
+	}
+	if statusCodeList != http.StatusOK {
+		t.Fatalf("expected status 200 for tools/list, got %d", statusCodeList)
+	}
+
+	resultMap, ok := toolsResp.Result.(map[string]any)
+	if !ok {
+		t.Fatalf("tools/list result is not a map: %v", toolsResp.Result)
+	}
+
+	toolsList, ok := resultMap["tools"].([]any)
+	if !ok {
+		t.Fatalf("tools/list did not contain tools array: %v", resultMap)
+	}
+
+	for _, expected := range expectedOutput {
+		found := false
+		for _, item := range toolsList {
+			toolMap, ok := item.(map[string]any)
+			if !ok {
+				continue
+			}
+			if toolMap["name"] == expected.Name {
+				found = true
+				if expected.Description != "" && toolMap["description"] != expected.Description {
+					t.Fatalf("tool %s description mismatch: want %q, got %q", expected.Name, expected.Description, toolMap["description"])
+				}
+				break
+			}
+		}
+		if !found {
+			t.Fatalf("tool %s was not found in the tools/list registry", expected.Name)
+		}
+	}
+}
+
+// RunMCPCustomToolCallMethod invokes a tool and compares the result with expected output.
+func RunMCPCustomToolCallMethod(t *testing.T, toolName string, arguments map[string]any, want string) {
+	t.Helper()
+	statusCode, mcpResp, err := InvokeMCPTool(t, toolName, arguments, nil)
+	if err != nil {
+		t.Fatalf("native error executing %s: %s", toolName, err)
+	}
+	if statusCode != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", statusCode)
+	}
+	if mcpResp.Result.IsError {
+		t.Fatalf("%s returned error result: %v", toolName, mcpResp.Result)
+	}
+	if len(mcpResp.Result.Content) == 0 {
+		t.Fatalf("%s returned empty content field", toolName)
+	}
+	got := mcpResp.Result.Content[0].Text
+	if !strings.Contains(got, want) {
+		t.Fatalf(`expected %q to contain %q`, got, want)
+	}
+}
