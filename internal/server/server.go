@@ -470,7 +470,7 @@ func NewServer(ctx context.Context, cfg ServerConfig) (*Server, error) {
 		r.Mount("/api", apiR)
 	} else {
 		r.Handle("/api/*", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			err := errors.New("The /api Native endpoints are disabled by default. Please use the standard /mcp JSON-RPC endpoint.")
+			err := errors.New("/api native endpoints are disabled by default. Please use the standard /mcp JSON-RPC endpoint")
 			_ = render.Render(w, r, newErrResponse(err, http.StatusGone))
 		}))
 	}
