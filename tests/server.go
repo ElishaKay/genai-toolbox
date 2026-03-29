@@ -96,7 +96,46 @@ func StartCmd(ctx context.Context, toolsFile map[string]any, args ...string) (*C
 		t.err = c.ExecuteContext(ctx)
 	}()
 	return t, cleanup, nil
+}
 
+// StartMCPServer returns a CmdExec representing a running instance of a toolbox command without legacy API.
+func StartMCPServer(ctx context.Context, toolsFile map[string]any, args ...string) (*CmdExec, func(), error) {
+	b, err := yaml.Marshal(toolsFile)
+	if err != nil {
+		return nil, nil, fmt.Errorf("unable to marshal config: %s", err)
+	}
+	path, cleanup, err := tmpFileWithCleanup(b)
+	if err != nil {
+		return nil, nil, fmt.Errorf("unable to write config: %s", err)
+	}
+	args = append(args, "--config", path) // No --enable-api!
+
+	ctx, cancel := context.WithCancel(ctx)
+	// Open a pipe for tracking the output from the cmd
+	pr, pw, err := os.Pipe()
+	if err != nil {
+		cancel()
+		return nil, nil, fmt.Errorf("unable to open stdout pipe: %w", err)
+	}
+
+	c := cmd.GenerateCommand(pw, pw)
+	c.SetArgs(args)
+
+	t := &CmdExec{
+		Out:     pr,
+		cmd:     c,
+		cancel:  cancel,
+		closers: []io.Closer{pr, pw},
+		done:    make(chan bool),
+	}
+
+	// Start the command in the background
+	go func() {
+		defer close(t.done)
+		defer cancel()
+		t.err = c.ExecuteContext(ctx)
+	}()
+	return t, cleanup, nil
 }
 
 // Stop sends the TERM signal to the cmd and returns.
