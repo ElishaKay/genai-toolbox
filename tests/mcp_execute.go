@@ -29,7 +29,7 @@ import (
 	v20250618 "github.com/googleapis/genai-toolbox/internal/server/mcp/v20250618"
 )
 
-// NewMCPRequestHeader takes custom headers and append headers required for MCP
+// NewMCPRequestHeader takes custom headers and appends headers required for MCP.
 func NewMCPRequestHeader(t *testing.T, customHeaders map[string]string) map[string]string {
 	headers := make(map[string]string)
 	for k, v := range customHeaders {
@@ -90,7 +90,9 @@ func GetMCPToolsList(t *testing.T, requestHeader map[string]string) (int, *jsonr
 	return resp.StatusCode, &mcpResp, nil
 }
 
-// ExecuteMCPToolCall is a helper function to send HTTP requests to MCP endpoint and return the response
+// ExecuteMCPToolCall is a helper function to send HTTP requests to the MCP endpoint,
+// parse the JSON-RPC response, and return the result as a concatenated string.
+// It handles application-level errors and empty responses appropriately.
 func ExecuteMCPToolCall(t *testing.T, toolName string, arguments map[string]any, requestHeader map[string]string) (int, string, error) {
 	headers := NewMCPRequestHeader(t, requestHeader)
 
@@ -125,7 +127,7 @@ func ExecuteMCPToolCall(t *testing.T, toolName string, arguments map[string]any,
 		return resp.StatusCode, strings.TrimSpace(errText), nil
 	}
 	if len(mcpResp.Result.Content) == 0 {
-		return resp.StatusCode, "null", nil
+		return resp.StatusCode, "", nil
 	}
 
 	var textBlocks []string
@@ -136,7 +138,7 @@ func ExecuteMCPToolCall(t *testing.T, toolName string, arguments map[string]any,
 	}
 
 	if len(textBlocks) == 0 {
-		return resp.StatusCode, "null", nil
+		return resp.StatusCode, "", nil
 	}
 
 	return resp.StatusCode, strings.Join(textBlocks, "\n"), nil
