@@ -32,7 +32,7 @@ func TestAlloyDBListTools(t *testing.T) {
 	toolsFile := getAlloyDBToolsConfig()
 
 	// Start the toolbox server using our NEW helper!
-	cmd, cleanup, err := tests.StartMCPServer(ctx, toolsFile)
+	cmd, cleanup, err := tests.StartCmd(ctx, toolsFile, "--enable-api=false")
 	if err != nil {
 		t.Fatalf("command initialization returned an error: %v", err)
 	}
@@ -69,7 +69,7 @@ func TestAlloyDBCallTool(t *testing.T) {
 
 	toolsFile := getAlloyDBToolsConfig()
 
-	cmd, cleanup, err := tests.StartMCPServer(ctx, toolsFile)
+	cmd, cleanup, err := tests.StartCmd(ctx, toolsFile, "--enable-api=false")
 	if err != nil {
 		t.Fatalf("command initialization returned an error: %v", err)
 	}
