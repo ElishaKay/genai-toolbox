@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.32.0](https://github.com/googleapis/genai-toolbox/compare/v0.31.0...v0.32.0) (2026-03-30)
+
+
+### Features
+
+* **embeddingModel:** Add Backend API selection fields ([#2592](https://github.com/googleapis/genai-toolbox/issues/2592)) ([912aa9e](https://github.com/googleapis/genai-toolbox/commit/912aa9edd7bc3ce932828003fbd67d1a3b9c2348))
+
+
+### Bug Fixes
+
+* **bigquery:** Add impersonateServiceAccount to prebuilt config ([#2770](https://github.com/googleapis/genai-toolbox/issues/2770)) ([9c3a748](https://github.com/googleapis/genai-toolbox/commit/9c3a748de43eb588586f22590ff74bd433b24d68))
+* **tests/bigquery:** Implement uuid-based isolation and reliable resource cleanup ([#2547](https://github.com/googleapis/genai-toolbox/issues/2547)) ([479d842](https://github.com/googleapis/genai-toolbox/commit/479d8424046406d50af02b0602e6bac58aea534f))
+
 ## [0.31.0](https://github.com/googleapis/genai-toolbox/compare/v0.30.0...v0.31.0) (2026-03-26)
 
 
