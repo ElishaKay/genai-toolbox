@@ -26,11 +26,6 @@ import (
 )
 
 func TestAlloyDBListTools(t *testing.T) {
-	// Skip if required environment variables are not set
-	if AlloyDBProject == "" {
-		t.Skip("'ALLOYDB_PROJECT' not set, skipping test")
-	}
-
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 
@@ -67,10 +62,6 @@ func TestAlloyDBListTools(t *testing.T) {
 }
 
 func TestAlloyDBCallTool(t *testing.T) {
-	// Skip if required environment variables are not set
-	if AlloyDBProject == "" {
-		t.Skip("'ALLOYDB_PROJECT' not set, skipping test")
-	}
 	vars := getAlloyDBVars(t)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
