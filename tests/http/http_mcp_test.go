@@ -88,7 +88,7 @@ func TestHTTPListTools(t *testing.T) {
 	toolsFile := getHTTPToolsConfig(sourceConfig, HttpToolType, jwksServer.URL)
 
 	// Start the toolbox server using our NEW helper!
-	cmd, cleanup, err := tests.StartMCPServer(ctx, toolsFile)
+	cmd, cleanup, err := tests.StartCmd(ctx, toolsFile, "--enable-api=false")
 	if err != nil {
 		t.Fatalf("command initialization returned an error: %s", err)
 	}
@@ -163,7 +163,7 @@ func TestHTTPCallTool(t *testing.T) {
 	toolsFile := getHTTPToolsConfig(sourceConfig, HttpToolType, jwksServer.URL)
 
 	// Start the toolbox server using our NEW helper!
-	cmd, cleanup, err := tests.StartMCPServer(ctx, toolsFile)
+	cmd, cleanup, err := tests.StartCmd(ctx, toolsFile, "--enable-api=false")
 	if err != nil {
 		t.Fatalf("command initialization returned an error: %s", err)
 	}
